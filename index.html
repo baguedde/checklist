@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>가나다라 체육대회 체크리스트</title>
+<style>
+  :root{
+    --navy:#1f3a6e; --navy-deep:#16294d; --gold:#c08a1e;
+    --paper:#f7f4ec; --card:#ffffff; --line:#e4ddcd;
+    --ink:#23262b; --muted:#8a8270; --done:#b6ad99;
+    --before:#b07d12; --during:#2e7d32; --after:#7b2a96;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:-apple-system,"SF Pro Text","Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:
+      radial-gradient(circle at 12% -5%, rgba(31,58,110,.06), transparent 40%),
+      radial-gradient(circle at 95% 8%, rgba(192,138,30,.07), transparent 35%),
+      var(--paper);
+    color:var(--ink); line-height:1.5; padding-bottom:120px;
+    -webkit-text-size-adjust:100%;
+  }
+  header{
+    position:sticky; top:0; z-index:50;
+    background:linear-gradient(135deg,var(--navy),var(--navy-deep));
+    color:#fff; padding:16px 18px 14px; border-bottom:3px solid var(--gold);
+    box-shadow:0 4px 18px rgba(22,41,77,.28);
+  }
+  header h1{margin:0; font-size:19px; font-weight:800; letter-spacing:-.3px;}
+  header .sub{margin-top:2px; font-size:12.5px; opacity:.75; font-weight:500;}
+  .progressWrap{margin-top:11px; display:flex; align-items:center; gap:10px;}
+  .bar{flex:1; height:8px; background:rgba(255,255,255,.18); border-radius:99px; overflow:hidden;}
+  .bar > i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--gold),#e8b94a); border-radius:99px; transition:width .35s ease;}
+  .pct{font-size:12px; font-weight:700; min-width:62px; text-align:right; font-variant-numeric:tabular-nums;}
+  main{padding:14px 12px 0; max-width:680px; margin:0 auto;}
+  .bighead{
+    margin:22px 2px 8px; padding:11px 14px; border-radius:13px;
+    background:linear-gradient(135deg,var(--navy),var(--navy-deep));
+    color:#fff; font-weight:800; font-size:15.5px; letter-spacing:-.2px;
+    box-shadow:0 3px 10px rgba(22,41,77,.2);
+  }
+  main > .bighead:first-child{margin-top:6px;}
+  .game{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    margin:16px 0; overflow:hidden; box-shadow:0 2px 10px rgba(60,50,30,.05);
+  }
+  .bighead + .game{margin-top:0;}
+  .gametitle{
+    padding:13px 15px 12px; font-weight:800; font-size:15.5px; color:var(--navy);
+    border-bottom:2px solid var(--navy); letter-spacing:-.3px;
+    display:flex; align-items:baseline; gap:7px;
+  }
+  .gametitle .time{font-size:11.5px; font-weight:600; color:var(--muted); margin-left:auto; white-space:nowrap;}
+  .body{padding:6px 13px 12px;}
+  .phase{
+    display:inline-flex; align-items:center; gap:6px;
+    margin:13px 0 6px; padding:3px 11px; border-radius:99px;
+    font-size:12.5px; font-weight:800; color:#fff; letter-spacing:.2px;
+  }
+  .phase.before{background:var(--before);}
+  .phase.during{background:var(--during);}
+  .phase.after{background:var(--after);}
+  .body > .phase:first-child{margin-top:6px;}
+  .item{
+    display:flex; align-items:flex-start; gap:11px; padding:9px 6px 9px 4px;
+    border-bottom:1px solid #f0ebe0; cursor:pointer; position:relative;
+    transition:background .12s;
+  }
+  .item:last-child{border-bottom:none;}
+  .item:active{background:#faf7ee;}
+  .box{
+    flex:0 0 22px; width:22px; height:22px; margin-top:1px; border-radius:7px;
+    border:2px solid var(--navy); background:#fff; position:relative;
+    transition:all .18s ease;
+  }
+  .box::after{
+    content:""; position:absolute; left:6px; top:2px; width:6px; height:11px;
+    border:solid #fff; border-width:0 2.5px 2.5px 0; transform:rotate(45deg) scale(0);
+    transition:transform .18s ease;
+  }
+  .item.done .box{background:var(--navy); border-color:var(--navy);}
+  .item.done .box::after{transform:rotate(45deg) scale(1);}
+  .txt{flex:1; font-size:14.5px; padding-top:1px; transition:color .18s, opacity .18s;}
+  .item.done .txt{text-decoration:line-through; text-decoration-color:var(--done); color:var(--done); opacity:.85;}
+  /* 룰/주의사항 항목 — 연한 배경으로 구분 (체크는 가능) */
+  .item.ruletype{background:#fbf8f0;}
+  .item.ruletype .txt{font-size:13.5px; color:#5b5547;}
+  .item.ruletype .txt b{color:var(--navy); font-weight:700;}
+  .item.ruletype:active{background:#f5efe1;}
+  /* 부연설명 항목 — 회색 이탤릭 (체크는 가능) */
+  .item.notetype .txt{font-size:13px; color:var(--muted); font-style:italic;}
+  .ruleline{
+    font-size:13px; color:#5b5547; padding:5px 6px 5px 33px; line-height:1.5;
+    border-bottom:1px solid #f4f0e6;
+  }
+  .ruleline:last-child{border-bottom:none;}
+  .ruleline.note{color:var(--muted); font-style:italic;}
+  .ruleline b{color:var(--navy); font-weight:700;}
+  .del{
+    display:none; flex:0 0 26px; width:26px; height:26px;
+    border:none; border-radius:8px; background:#fbe9e7; color:#c62828;
+    font-size:17px; font-weight:700; line-height:1; cursor:pointer; align-self:center;
+  }
+  body.editing .del{display:inline-flex; align-items:center; justify-content:center;}
+  body.editing .item{cursor:default;}
+  body.editing .item:active{background:transparent;}
+  .addrow{display:none; gap:8px; padding:10px 6px 4px 4px; align-items:center;}
+  body.editing .addrow{display:flex;}
+  .addrow input{
+    flex:1; font-size:14px; padding:9px 11px; border:1.5px solid var(--line);
+    border-radius:10px; background:#fffdf8; font-family:inherit; color:var(--ink);
+  }
+  .addrow input:focus{outline:none; border-color:var(--navy);}
+  .addrow button{
+    flex:0 0 auto; padding:9px 15px; border:none; border-radius:10px;
+    background:var(--navy); color:#fff; font-weight:700; font-size:14px; cursor:pointer;
+  }
+  .fab{
+    position:fixed; left:0; right:0; bottom:0; z-index:60;
+    display:flex; gap:9px; padding:11px 14px calc(11px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--paper) 70%, rgba(247,244,236,0));
+  }
+  .fab button{
+    flex:1; padding:13px 0; border:none; border-radius:13px; font-size:14.5px;
+    font-weight:800; cursor:pointer; font-family:inherit;
+    box-shadow:0 3px 12px rgba(60,50,30,.16);
+  }
+  .fab .edit{background:var(--card); color:var(--navy); border:1.5px solid var(--navy);}
+  body.editing .fab .edit{background:var(--navy); color:#fff;}
+  .fab .reset{background:var(--card); color:#b23; border:1.5px solid #e6b8b8;}
+  .savednote{text-align:center; font-size:11.5px; color:var(--muted); padding:4px 0 2px;}
+  /* 미리보기(JS 미실행) 안내 — JS가 돌면 숨김 */
+  .pvnote{
+    margin:10px 12px 0; padding:10px 13px; border-radius:11px; max-width:680px;
+    margin-left:auto; margin-right:auto;
+    background:#fff7e0; border:1px solid #ecd9a0; color:#7a5c10; font-size:12.5px; line-height:1.5;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>가나다라 체육대회 체크리스트</h1>
+  <div class="sub">15:40 ~ 17:30 · 탭하면 체크 / 취소선</div>
+  <div class="progressWrap">
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="pct" id="pctText">0 / 90</div>
+  </div>
+</header>
+
+<div class="pvnote" id="pvnote">📌 지금은 <b>미리보기</b>라 탭 체크가 안 됩니다. 체크하려면 <b>파일 앱에서 이 파일을 꾹 누른 뒤 → 공유 → Safari로 열기</b>(또는 크롬 등 브라우저)로 여세요. 브라우저로 열면 탭마다 취소선이 그어지고 체크 상태가 저장됩니다.</div>
+
+<main id="root">
+<div class="bighead">① 사람들 도착하면 (행사 시작 전)</div>
+<div class="game"><div class="body">
+<div class="item" data-id="c1"><div class="box"></div><div class="txt">도착하는 인원, 본인 팀에 맞는 조끼 입히기</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c2"><div class="box"></div><div class="txt">팀별로 줄 4줄로 세우기 (4팀)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c3"><div class="box"></div><div class="txt">응원단장들 점수판 준비 / 작성 시작</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+</div></div>
+<div class="bighead">② 선발대 사전 세팅 (게임 전 전체)</div>
+<div class="game"><div class="body">
+<div class="item ruletype" data-id="c4"><div class="box"></div><div class="txt">※ 모든 게임 시작 전, 아래 항목이 세팅되어 있어야 함</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c5"><div class="box"></div><div class="txt">줄다리기 줄 세팅 → 정중앙에 위치</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c6"><div class="box"></div><div class="txt">게임용 천막 4개 세팅 → 좌측에 위치</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item notetype" data-id="c7"><div class="box"></div><div class="txt">↳ 천막 고정 물품: 각 천막별 4개 / 총 16개 준비</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c8"><div class="box"></div><div class="txt">훌라후프 세팅 → 게임 전 바닥에 미리 깔아둘 것 (게임 끝나면 치우기)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c9"><div class="box"></div><div class="txt">캐노피 천막 세팅</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c10"><div class="box"></div><div class="txt">책상 세팅</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c11"><div class="box"></div><div class="txt">음료수 세팅</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c12"><div class="box"></div><div class="txt">구급상자 세팅</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c13"><div class="box"></div><div class="txt">스피커 세팅</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item notetype" data-id="c14"><div class="box"></div><div class="txt">↳ 영웅 - 스피커 세팅 시 지원</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c15"><div class="box"></div><div class="txt">현수막 준비</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c16"><div class="box"></div><div class="txt">고깔 세팅</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c17"><div class="box"></div><div class="txt">고깔용 깃발 세팅</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item ruletype" data-id="c18"><div class="box"></div><div class="txt"><b>[채점기준]</b> 반응 좋으면 스티커 1개 / 게임 승리 시 스티커 2개</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+</div></div>
+<div class="bighead">③ 행사 도입부 (15:40~15:55)</div>
+<div class="game"><div class="body">
+<div class="item" data-id="c19"><div class="box"></div><div class="txt">집합 및 이용안내 (화장실 / 쓰레기 등) — 15:40~43</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c20"><div class="box"></div><div class="txt">기도 — 박희택 회장 — 15:43~44</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c21"><div class="box"></div><div class="txt">오프닝 인사 — 김승현 팀장 — 15:44~46</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item notetype" data-id="c22"><div class="box"></div><div class="txt">↳ BGM: 전국노래자랑</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c23"><div class="box"></div><div class="txt">박수 및 고함 테스트 — 15:46~50</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c24"><div class="box"></div><div class="txt">율동체조 및 전체 & 팀 구호 — 15:50~55</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item notetype" data-id="c25"><div class="box"></div><div class="txt">↳ 1. 전체구호(둥글게 둥글게) - 가·나·다·라에 맞춰 단체 구호</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item notetype" data-id="c26"><div class="box"></div><div class="txt">↳ 2. 율동체조(둥글게 둥글게 노래에 맞춰 율동)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item notetype" data-id="c27"><div class="box"></div><div class="txt">↳ 3. 팀 구호 / 팀별 구호·안무 숙지(응원단장)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+</div></div>
+<div class="game">
+<div class="gametitle"><span>게임 1-1 : 훌라후프 챌린지</span><span class="time">15:55~16:05 · 3분</span></div>
+<div class="body">
+<div class="phase before">◆ 게임 전</div>
+<div class="item" data-id="c28"><div class="box"></div><div class="txt">훌라후프 바닥에 세팅 완료 확인</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c29"><div class="box"></div><div class="txt">팀에서 훌라후프 가장 잘하는 사람 2명 선정</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c30"><div class="box"></div><div class="txt">응원단장 맨 앞에 위치</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c31"><div class="box"></div><div class="txt">시범단 준비</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase during">◆ 게임 중 (룰)</div>
+<div class="item" data-id="c32"><div class="box"></div><div class="txt">오래 버틴 팀 → 스티커 1개</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase after">◆ 게임 후</div>
+<div class="item" data-id="c33"><div class="box"></div><div class="txt">챌린지 끝나면 팀별로 훌라후프 하나씩 챙기기</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c34"><div class="box"></div><div class="txt">임원 - 훌라후프 8개 중 4개 치우기</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+</div></div>
+<div class="game">
+<div class="gametitle"><span>게임 1-2 : 훌라후프 단체 넘기기</span><span class="time">7분</span></div>
+<div class="body">
+<div class="phase before">◆ 게임 전</div>
+<div class="item" data-id="c35"><div class="box"></div><div class="txt">시범단 - 게임1 시범 시연 (가팀 훌라후프로 시연)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase during">◆ 게임 중 (룰)</div>
+<div class="item ruletype" data-id="c36"><div class="box"></div><div class="txt">게임 1: 맨 앞사람 → 맨 뒤사람까지</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item ruletype" data-id="c37"><div class="box"></div><div class="txt">게임 2: 맨 앞사람 → 맨 뒤사람 → 맨 앞사람</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item ruletype" data-id="c38"><div class="box"></div><div class="txt">게임 3: 맨 앞사람 → 맨 뒤사람 → 고깔 터치 → 맨 앞사람</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c39"><div class="box"></div><div class="txt">게임 승리 시 → 스티커 2개</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase after">◆ 게임 후</div>
+<div class="item" data-id="c40"><div class="box"></div><div class="txt">영웅 - 게임 끝나면 훌라후프 회수 (천막에 훌라후프 위치)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+</div></div>
+<div class="game">
+<div class="gametitle"><span>게임 2-1 : 천막 바람잡기</span><span class="time">16:05~16:25 · 10분</span></div>
+<div class="body">
+<div class="phase before">◆ 게임 전</div>
+<div class="item" data-id="c41"><div class="box"></div><div class="txt">천막 4개 좌측 세팅 확인</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase during">◆ 게임 중 (룰)</div>
+<div class="item ruletype" data-id="c42"><div class="box"></div><div class="txt">최대한 천막을 부풀리고, 제시어에 따라 팀원이 조금씩 빠짐. 가장 오래 부푼 상태를 유지한 팀 승리</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item ruletype" data-id="c43"><div class="box"></div><div class="txt"><b>인원빼기 기준</b> - 의류(양말/반팔/긴팔/반바지/긴바지), 악세사리(시계/목걸이/팔찌/귀걸이), 헤어(염색/묶은 머리), 네일아트, 성·이름, 기타(셀리더·사랑하는 사람·좋아하는 음식 등)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c44"><div class="box"></div><div class="txt">다른 팀 / 임원 / 진행자가 견제할 수 있도록</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c45"><div class="box"></div><div class="txt">룰 불응 시 임원 1명 천막으로 돌진</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c46"><div class="box"></div><div class="txt">영웅, 정현 - 인원들 잘 빠지고 있는지 체크</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c47"><div class="box"></div><div class="txt">부피가 가장 큰 팀 승리 → 스티커 2개</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase after">◆ 게임 후 (다음 게임 준비)</div>
+<div class="item" data-id="c48"><div class="box"></div><div class="txt">볼풀공을 사회자 앞에 가져다 놓기</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+</div></div>
+<div class="game">
+<div class="gametitle"><span>게임 2-2 : 천막 볼풀공 던지기</span><span class="time">10분</span></div>
+<div class="body">
+<div class="phase before">◆ 게임 전</div>
+<div class="item" data-id="c49"><div class="box"></div><div class="txt">볼풀공이 사회자 앞에 놓여 있는지 확인 (게임 진행 동안 계속)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c50"><div class="box"></div><div class="txt">시범단 - 사회자가 주의사항 말하는 타이밍에 맞춰 몸으로 시연</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase during">◆ 게임 중 (룰 / 주의사항)</div>
+<div class="item ruletype" data-id="c51"><div class="box"></div><div class="txt">1. 천막 안 총 10명 입장 가능, 내부 배치 자유 (입장 인원은 신발 꼭 벗기)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item ruletype" data-id="c52"><div class="box"></div><div class="txt">2. 9명이서 날아오는 공 방어 (바닥 공은 줍거나 차기 금지). 날아오는 공은 차거나 쳐서 방어 가능 (몰래 밖으로 차다 걸리면 임원/영웅이 공 던져 응징)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item ruletype" data-id="c53"><div class="box"></div><div class="txt">3. 방어자의 디딤발은 땅에 붙어 있어야 함 (뛰면 천막 형태 유지 어려움)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item ruletype" data-id="c54"><div class="box"></div><div class="txt">4. 밖에 있는 사람은 천막에서 약 50cm~1m 이격하여 던지기</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item ruletype" data-id="c55"><div class="box"></div><div class="txt">5. 밖에 있는 사람들끼리 몸싸움 금지 (공 던지기 방해는 가능)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c56"><div class="box"></div><div class="txt">영웅, 정현 - 게임 진행 시 인원들 선 넘지 않도록 조율</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c57"><div class="box"></div><div class="txt">임원 - 게임 진행 시 인원들 선 넘지 않도록 조율</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase after">◆ 게임 후</div>
+<div class="item" data-id="c58"><div class="box"></div><div class="txt">임원 - 게임 끝나면 천막 회수 / 천막 상태 확인</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+</div></div>
+<div class="game">
+<div class="gametitle"><span>게임 3 : 줄다리기 (깃발 쟁탈전)</span><span class="time">16:25~16:35 · 10분</span></div>
+<div class="body">
+<div class="phase before">◆ 게임 전</div>
+<div class="item" data-id="c59"><div class="box"></div><div class="txt">줄다리기 줄 정중앙 세팅 확인</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c60"><div class="box"></div><div class="txt">영웅 - 미리 고깔 및 깃발 정위치</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item notetype" data-id="c61"><div class="box"></div><div class="txt">↳ 처음 고깔은 X자 줄다리기 줄 기준 동서남북 배치 / 고깔·깃발은 줄 뒤편</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c62"><div class="box"></div><div class="txt">인원 정위치 (인원 맞추기)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c63"><div class="box"></div><div class="txt">응원단장 - 인원들 손 교차해서 2열로 잘 잡고 있는지 1차 체크</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c64"><div class="box"></div><div class="txt">임원 - 인원들 손 교차해서 잘 잡고 있는지 점검</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase during">◆ 게임 중 (룰)</div>
+<div class="item ruletype" data-id="c65"><div class="box"></div><div class="txt">맨 뒤 사람이 깃발 뽑은 후 조 구호 먼저 외치는 팀이 승리. 단, 깃발은 줄을 놓지 않은 상태에서 뽑아야 함 (응원단장이 깃발 잡는 역할 검토)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c66"><div class="box"></div><div class="txt">임원 - 게임 중 마지막 위치 인원이 줄에서 손 놓치지 않는지 체크</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c67"><div class="box"></div><div class="txt">깃발 먼저 획득한 팀 → 스티커 2개</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase after">◆ 게임 후</div>
+<div class="item" data-id="c68"><div class="box"></div><div class="txt">임원 - 게임 끝난 후 줄다리기 줄 회수</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+</div></div>
+<div class="game">
+<div class="gametitle"><span>게임 4 : 풍선 비전 탑 쌓기</span><span class="time">16:35~16:45 · 10분</span></div>
+<div class="body">
+<div class="phase before">◆ 게임 전</div>
+<div class="item" data-id="c69"><div class="box"></div><div class="txt">영웅 - 비전 탑 쌓기 준비 및 준비상태 확인</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item notetype" data-id="c70"><div class="box"></div><div class="txt">↳ 줄다리기 마지막 게임 때 미리 풍선 비전 탑 쌓기 준비</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase during">◆ 게임 중 (룰)</div>
+<div class="item ruletype" data-id="c71"><div class="box"></div><div class="txt">- 풍선을 가장 높이 만드는 팀이 승리</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item ruletype" data-id="c72"><div class="box"></div><div class="txt">- 위로 가장 높이 던진 팀이 승리</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item ruletype" data-id="c73"><div class="box"></div><div class="txt">- 가장 빨리 터트리는 팀이 승리</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase after">◆ 게임 후</div>
+<div class="item" data-id="c74"><div class="box"></div><div class="txt">응원단장 - 터트린 풍선들 비닐 안에 잘 들어가 있는지 체크</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+</div></div>
+<div class="game">
+<div class="gametitle"><span>여유게임 : 놋다리 밟기 (엔딩)</span><span class="time">16:45~16:55 · 10분</span></div>
+<div class="body">
+<div class="phase before">◆ 게임 전</div>
+<div class="item" data-id="c75"><div class="box"></div><div class="txt">인원들 다시 앞쪽으로 이동 후 놋다리 게임 준비</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c76"><div class="box"></div><div class="txt">징을 정중앙에 위치시키기</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c77"><div class="box"></div><div class="txt">나머지 인원은 줄다리기 줄처럼 X자 대형으로 배치</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c78"><div class="box"></div><div class="txt">영웅 - 놋다리 밟기 시연 (다리 역할)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c79"><div class="box"></div><div class="txt">정현 - 놋다리 밟기 시연 (밟는 사람 잡아주는 역할)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c80"><div class="box"></div><div class="txt">시범단/임원 - 놋다리 밟기 시연 (가벼운 형제/자매가 밟는 역할 / 자매 1명 잡아주는 역할 / 나머지 형제들 다리 역할)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase during">◆ 거리 균등화 (줄자 없이 4팀 거리 맞추기)</div>
+<div class="item ruletype" data-id="c81"><div class="box"></div><div class="txt"><b>[추천]</b> X자 대형 그대로 유지: 줄다리기 때 잡았던 줄 위치 그대로 출발하면 네 가닥 길이가 같아 거리 측정 불필요</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item ruletype" data-id="c82"><div class="box"></div><div class="txt"><b>[대안1]</b> 줄다리기 줄을 반지름 자로 사용: 줄을 징 중앙에 놓고 펼친 끝에 고깔 → 같은 줄을 네 방향으로 돌려가며 끝점에 고깔</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item ruletype" data-id="c83"><div class="box"></div><div class="txt"><b>[대안2]</b> 보폭으로 맞추기: 한 사람이 같은 보폭으로 네 방향 모두 동일 걸음 수 측정 후 고깔 배치</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase during">◆ 게임 중 (룰)</div>
+<div class="item ruletype" data-id="c84"><div class="box"></div><div class="txt">각 팀별 가벼운 사람이 달리고, 받쳐줄 사람들은 무릎 꿇는 자세로 다리를 만듦. 정중앙 징을 먼저 치는 사람이 승리</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c85"><div class="box"></div><div class="txt">뒤에서 놋다리를 만들면서 정중앙으로 이동</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+<div class="phase after">◆ 게임 후</div>
+<div class="item" data-id="c86"><div class="box"></div><div class="txt">본인 등을 밟혔으면 바로 뒤쪽으로 이동</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c87"><div class="box"></div><div class="txt">끝나면 빠르게 본인 팀명 외치며 퇴장</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+</div></div>
+<div class="bighead">④ 마무리</div>
+<div class="game"><div class="body">
+<div class="item" data-id="c88"><div class="box"></div><div class="txt">단체사진 촬영 (16:55~17:00)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c89"><div class="box"></div><div class="txt">식사 (17:00~17:25)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="item" data-id="c90"><div class="box"></div><div class="txt">뒷정리 및 귀가 (17:25~17:30)</div><button class="del" aria-label="삭제">×</button></div>
+<div class="addrow"><input type="text" placeholder="새 항목 입력…"><button class="addbtn">추가</button></div>
+</div></div>
+</main>
+
+<div class="fab">
+  <button class="edit" id="editBtn">✎ 편집</button>
+  <button class="reset" id="resetBtn">↺ 전체 해제</button>
+</div>
+<div class="savednote">✓ 체크 상태는 이 기기에 자동 저장됩니다</div>
+
+<script>
+/* 내용은 위 HTML에 이미 모두 들어 있습니다 (미리보기에서도 보임).
+   이 스크립트는 '탭 체크 / 편집 / 저장' 동작만 담당합니다.
+   ──────────────────────────────────────────────────────────
+   내용을 추가·수정하려면: 화면의 [편집] 버튼을 쓰거나,
+   위쪽 <main> 안의 HTML을 직접 고치면 됩니다.
+   - 체크 항목 한 줄:
+       <div class="item" data-id="고유값"><div class="box"></div><div class="txt">내용</div><button class="del">×</button></div>
+   - 룰/설명 줄(체크 없음):  <div class="ruleline">내용</div>
+   ────────────────────────────────────────────────────────── */
+(function(){
+  var STORE_KEY = "ganadara_checklist_v1";
+  var editing = false;
+  var checked = {};
+  try { checked = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch(e){ checked = {}; }
+  function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(checked)); }catch(e){} }
+
+  // JS가 실행되면 미리보기 안내 숨김
+  var pv = document.getElementById("pvnote");
+  if(pv) pv.style.display = "none";
+
+  var root = document.getElementById("root");
+
+  // 저장된 체크 상태 복원
+  function restore(){
+    var items = root.querySelectorAll(".item");
+    items.forEach(function(it){
+      var id = it.getAttribute("data-id");
+      if(id && checked[id]){ it.classList.add("done"); }
+    });
+  }
+
+  function updateProgress(){
+    var items = root.querySelectorAll(".item");
+    var done = root.querySelectorAll(".item.done").length;
+    var total = items.length;
+    var pct = total ? Math.round(done/total*100) : 0;
+    document.getElementById("barFill").style.width = pct + "%";
+    document.getElementById("pctText").textContent = done + " / " + total;
+  }
+
+  // 이벤트 위임: 항목 탭(체크), 삭제버튼, 추가버튼
+  var addSeq = 1000;
+  root.addEventListener("click", function(e){
+    var t = e.target;
+
+    // 삭제 버튼
+    if(t.classList.contains("del")){
+      e.stopPropagation();
+      var item = t.closest(".item");
+      if(item){
+        var id = item.getAttribute("data-id");
+        if(id) delete checked[id];
+        item.remove();
+        save(); updateProgress();
+      }
+      return;
+    }
+    // 추가 버튼
+    if(t.classList.contains("addbtn")){
+      var row = t.closest(".addrow");
+      var inp = row.querySelector("input");
+      var v = (inp.value||"").trim();
+      if(!v) return;
+      var id = "u" + (addSeq++);
+      var item = document.createElement("div");
+      item.className = "item"; item.setAttribute("data-id", id);
+      item.innerHTML = '<div class="box"></div><div class="txt"></div><button class="del">×</button>';
+      item.querySelector(".txt").textContent = v;
+      row.parentNode.insertBefore(item, row);
+      inp.value = ""; inp.focus();
+      updateProgress();
+      return;
+    }
+    // 항목 체크 (편집 모드 아닐 때만)
+    if(editing) return;
+    var item2 = t.closest(".item");
+    if(item2 && root.contains(item2)){
+      item2.classList.toggle("done");
+      var id2 = item2.getAttribute("data-id");
+      if(id2) checked[id2] = item2.classList.contains("done");
+      save(); updateProgress();
+    }
+  });
+
+  // 엔터로 추가
+  root.addEventListener("keydown", function(e){
+    if(e.key === "Enter" && e.target.tagName === "INPUT"){
+      var row = e.target.closest(".addrow");
+      if(row){ row.querySelector(".addbtn").click(); }
+    }
+  });
+
+  document.getElementById("editBtn").addEventListener("click", function(){
+    editing = !editing;
+    document.body.classList.toggle("editing", editing);
+    this.textContent = editing ? "✓ 완료" : "✎ 편집";
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    if(!confirm("모든 체크를 해제할까요?")) return;
+    checked = {}; save();
+    root.querySelectorAll(".item.done").forEach(function(el){ el.classList.remove("done"); });
+    updateProgress();
+  });
+
+  restore();
+  updateProgress();
+})();
+</script>
+</body>
+</html>
